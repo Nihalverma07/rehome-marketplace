@@ -1,0 +1,12 @@
+package com.rehome.marketplace;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class RehomeApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(RehomeApplication.class, args);
+	}
+}
