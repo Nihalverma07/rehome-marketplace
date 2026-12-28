@@ -4,6 +4,7 @@ import App from './App.jsx'
 import './styles/base.css'
 import './styles/home.css'
 import './styles/pages.css'
+import './styles/forms.css'
 import './styles/responsive.css'
 
 createRoot(document.getElementById('root')).render(
