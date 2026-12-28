@@ -84,7 +84,7 @@ To use different database credentials, set environment variables before starting
 | `DB_URL` | `jdbc:mysql://localhost:3306/rehome?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC` |
 | `DB_USERNAME` | `rehome` |
 | `DB_PASSWORD` | `rehome_dev` |
-| `SERVER_PORT` | `8080` (falls back to `PORT`) |
+| `SERVER_PORT` | `8080` |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173` |
 
 Do not use the default development password in production.
@@ -130,7 +130,7 @@ docker run --rm -p 8080:8080 \
   -e DB_USERNAME=rehome -e DB_PASSWORD=your_password rehome
 ```
 
-The app listens on `SERVER_PORT`, then `PORT`, then `8080`. For a separate frontend host, set `VITE_API_URL` at build time and add the frontend URL to `CORS_ALLOWED_ORIGINS`.
+The Docker image listens on `SERVER_PORT`, then `PORT`, then `8080`, so it works on hosts that assign a port. When running the jar directly, pass `--server.port=...` or set `SERVER_PORT`. For a separate frontend host, set `VITE_API_URL` at build time and add the frontend URL to `CORS_ALLOWED_ORIGINS`.
 
 ### Free public link for phone testing
 

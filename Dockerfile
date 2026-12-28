@@ -27,4 +27,4 @@ ENV SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:/app/static/ \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=65 -XX:+UseSerialGC"
 USER 10001
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java -jar /app/app.jar --server.port=${SERVER_PORT:-${PORT:-8080}}"]
