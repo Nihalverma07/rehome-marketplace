@@ -1,0 +1,13 @@
+.git
+.gitignore
+.tools
+frontend/node_modules
+frontend/dist
+frontend/.vite
+frontend/public/items
+frontend/.env.local
+frontend/.env.*.local
+backend/target
+backend/.env
+*.log
+rehome-public-qr.svg

@@ -29,16 +29,17 @@ Rehome is a full-stack website for buying and selling old items. Sellers can pub
 │   ├── src/main/java/com/rehome/marketplace/
 │   │   ├── config/           CORS, seed data
 │   │   ├── listing/          Listing + Inquiry entities, repository, service, controller
-│   │   └── common/           API error handling
+│   │   └── common/           API error handling and SPA page forwarding
 │   ├── src/main/resources/application.properties
 │   └── pom.xml
 ├── frontend/                 React + Vite single-page app
-│   ├── public/items/         Product photos (downloaded by npm install)
+│   ├── public/items/         Product photos
 │   └── src/
 │       ├── components/       Header, Footer, listing cards and grid
 │       ├── context/          Saved items context (localStorage)
 │       └── pages/            Home, Shop, Item detail, Sell, Saved, Not found
 ├── database/schema.sql       Database, user, tables and indexes for MySQL Workbench
+├── Dockerfile                One-image build for the API, site and photos
 └── README.md
 ```
 
@@ -83,7 +84,7 @@ To use different database credentials, set environment variables before starting
 | `DB_URL` | `jdbc:mysql://localhost:3306/rehome?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC` |
 | `DB_USERNAME` | `rehome` |
 | `DB_PASSWORD` | `rehome_dev` |
-| `SERVER_PORT` | `8080` |
+| `SERVER_PORT` | `8080` (falls back to `PORT`) |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173` |
 
 Do not use the default development password in production.
@@ -96,13 +97,54 @@ npm install
 npm run dev
 ```
 
-`npm install` also downloads the demo product photos into `frontend/public/items`.
-
 Open **http://localhost:5173**.
 
 Vite proxies `/api` requests to `http://127.0.0.1:8080`. For a separate API host, create `frontend/.env.local` with `VITE_API_URL=https://your-api-host`.
 
 Production build: `npm run build` (output in `frontend/dist`).
+
+## Deploy and share
+
+### One production server
+
+The production build can serve the React site, photos and API from one Spring Boot port:
+
+```bash
+cd frontend
+npm install
+npm run build
+cd ../backend
+mvn -DskipTests package
+SPRING_WEB_RESOURCES_STATIC_LOCATIONS="file:$(cd ../frontend && pwd)/dist/" \
+  java -jar target/rehome-api-1.0.0.jar --server.port=8081
+```
+
+Open **http://localhost:8081**. Spring Boot forwards `/shop`, `/sell`, `/saved` and `/items/{id}` to `index.html`, so page refresh and direct links work. On Windows PowerShell, use `file:C:/path/to/frontend/dist/` instead of the `$(pwd)` form.
+
+A `Dockerfile` is included. It builds the frontend, backend and photos into one image:
+
+```bash
+docker build -t rehome .
+docker run --rm -p 8080:8080 \
+  -e DB_URL="jdbc:mysql://your-db-host:3306/rehome?useSSL=true&serverTimezone=UTC" \
+  -e DB_USERNAME=rehome -e DB_PASSWORD=your_password rehome
+```
+
+The app listens on `SERVER_PORT`, then `PORT`, then `8080`. For a separate frontend host, set `VITE_API_URL` at build time and add the frontend URL to `CORS_ALLOWED_ORIGINS`.
+
+### Free public link for phone testing
+
+With the one-port app running on port 8081, start a temporary public HTTPS tunnel on your computer:
+
+| Tool | Command | Free limits |
+| --- | --- | --- |
+| Tunnelmole | `npx -y tunnelmole 8081` | No account, no warning page, random URL, 12-hour limit |
+| Cloudflare Quick Tunnel | `cloudflared tunnel --url http://localhost:8081` | No account, random `trycloudflare.com` URL, no uptime guarantee |
+| Serveo | `ssh -R 80:localhost:8081 serveo.net` | No account, random URL, free tunnels show a browser warning page |
+
+Open the printed HTTPS link on any phone using mobile data. To add a scannable QR code, open `https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=<your-public-url>` on the computer and scan it with the phone camera. On the same Wi-Fi, `http://<computer-LAN-IP>:8081` also works if Java is allowed through the firewall.
+
+Tunnels only work while this computer, the database and the app stay on. For an always-on site, deploy the `Dockerfile` to a free host that supports Docker (for example Railway, Render, Koyeb or EthioDeploy), add a MySQL database, and set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`. Free tiers normally sleep after inactivity and have memory, storage and time limits.
 
 ## REST API
 
