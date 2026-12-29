@@ -2,7 +2,19 @@
 
 Rehome is a full-stack website for buying and selling old items. Sellers can publish a listing in minutes, buyers can search and filter finds, save favourites and message sellers. Every listing and inquiry is stored in MySQL.
 
+## What's new — scroll animations and interactive 3D
+
+- **Scroll animations everywhere:** every home-page section, listing card, category tile, step card, form panel and page hero fades, slides or zooms in as you scroll (a shared `IntersectionObserver` in `frontend/src/hooks/useReveal.jsx`, styled in `frontend/src/styles/motion.css`). Cards stagger in with a small delay per column.
+- **Interactive 3D models (Three.js):**
+  - The home hero renders a cozy 3D living-room vignette — forest-green sofa with throw pillows, an arc floor lamp with a glowing bulb, a side table with vase and a little plant. It auto-rotates and you can drag to orbit it.
+  - Every listing page shows an **interactive 3D preview of the item** (sofa, armchair, lamp, camera, headphones, bike, guitar, book stack, watch, photo bundle, jacket or gift box depending on the item). Drag to spin; click once, then scroll to zoom.
+  - All models are built parametrically in `frontend/src/three/models.js` — no external 3D asset downloads. Three.js is code-split, so it only loads where a 3D stage is used.
+- **More motion polish:** gradient scroll-progress bar at the top, back-to-top button, animated count-up stats band ("The rehome effect"), staggered hero entrance, floating "Drag to explore in 3D" chip.
+- **Accessibility & performance:** everything honours `prefers-reduced-motion` (animations are skipped, content is always visible), 3D pauses rendering when off-screen, scroll listeners are rAF-throttled, one-finger page scrolling still works on touch devices.
+- **Runs without the backend too:** when the Spring Boot API is unreachable, the frontend falls back to an in-memory demo catalogue (`frontend/src/data/demoListings.js`) with the same behaviour — searching, filtering, sorting, creating listings and sending inquiries all work, so the UI can be previewed without Java/MySQL.
+
 ## Tech stack
+
 
 | Layer | Technology |
 | --- | --- |
@@ -35,8 +47,11 @@ Rehome is a full-stack website for buying and selling old items. Sellers can pub
 ├── frontend/                 React + Vite single-page app
 │   ├── public/items/         Product photos
 │   └── src/
-│       ├── components/       Header, Footer, listing cards and grid
+│       ├── components/       Header, Footer, listing cards, grid, 3D stages (ThreeStage, HeroScene, ModelScene), scroll UI
 │       ├── context/          Saved items context (localStorage)
+│       ├── data/             Demo catalogue fallback (used when the API is unreachable)
+│       ├── hooks/            useReveal scroll-animation hook
+│       ├── three/            Parametric Three.js model builders
 │       └── pages/            Home, Shop, Item detail, Sell, Saved, Not found
 ├── database/schema.sql       Database, user, tables and indexes for MySQL Workbench
 ├── Dockerfile                One-image build for the API, site and photos

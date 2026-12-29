@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
@@ -7,6 +7,7 @@ import {
   Heart,
   Leaf,
   MessageCircle,
+  Orbit,
   Plus,
   Recycle,
   Search,
@@ -18,7 +19,12 @@ import {
 import { fetchListings } from '../api.js'
 import { POPULAR_SEARCHES } from '../data.js'
 import { CATEGORY_META } from '../categories.jsx'
+import { Reveal, useReveal } from '../hooks/useReveal.jsx'
+import StatsBand from '../components/StatsBand.jsx'
 import ListingGrid, { ListingGridSkeleton } from '../components/ListingGrid.jsx'
+
+// The 3D stage is code-split so Three.js only downloads when needed.
+const HeroScene = lazy(() => import('../components/HeroScene.jsx'))
 
 const HOW_IT_WORKS = [
   {
@@ -35,6 +41,73 @@ const HOW_IT_WORKS = [
     icon: Heart,
     title: 'Pass it on',
     text: 'Hand over your item and enjoy the extra space. Someone else gets a new favourite.',
+  },
+]
+
+function CategoryCard({ name, meta, index }) {
+  const revealRef = useReveal()
+  const Icon = meta.icon
+  return (
+    <Link
+      to={`/shop?category=${encodeURIComponent(name)}`}
+      ref={revealRef}
+      className={`category-card reveal-card tone-${meta.tone}`}
+      style={{ animationDelay: `${(index % 4) * 70}ms` }}
+    >
+      <span className="category-icon">
+        <Icon size={25} strokeWidth={1.7} />
+      </span>
+      <strong>{name}</strong>
+      <span className="category-note">{meta.note}</span>
+      <ArrowUpRight size={17} className="category-arrow" />
+    </Link>
+  )
+}
+
+function StepCard({ step, index }) {
+  const revealRef = useReveal()
+  const Icon = step.icon
+  return (
+    <div ref={revealRef} className="step-card reveal-card" style={{ animationDelay: `${index * 110}ms` }}>
+      <span className="step-number">0{index + 1}</span>
+      <span className="step-icon">
+        <Icon size={24} strokeWidth={1.8} />
+      </span>
+      <h3>{step.title}</h3>
+      <p>{step.text}</p>
+    </div>
+  )
+}
+
+function ValueItem({ item, index }) {
+  const revealRef = useReveal()
+  const Icon = item.icon
+  return (
+    <div ref={revealRef} className="value-item reveal-card" style={{ animationDelay: `${index * 120}ms` }}>
+      <span className="value-icon">
+        <Icon size={22} />
+      </span>
+      <h3>{item.title}</h3>
+      <p>{item.text}</p>
+    </div>
+  )
+}
+
+const VALUE_ITEMS = [
+  {
+    icon: CheckCircle2,
+    title: 'Curated with care',
+    text: 'Clear photos, honest details and fair prices on every listing.',
+  },
+  {
+    icon: Leaf,
+    title: 'Kinder to the planet',
+    text: 'Each item you rehome keeps useful things out of landfill.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Simple and safe',
+    text: 'Message sellers directly and meet in a public place that suits you.',
   },
 ]
 
@@ -135,23 +208,15 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="hero-visual" aria-label="A few of our favourite pre-loved finds">
+          <div className="hero-visual hero-visual-3d" aria-label="Interactive 3D scene of pre-loved finds. Drag to look around.">
             <div className="hero-blob" aria-hidden="true" />
-            <div className="hero-main-card">
-              <img src="/items/sofa.jpg" alt="Emerald velvet three-seat sofa" />
-              <span className="hero-pick">
-                <Sparkles size={14} />
-                Editor&apos;s pick
-              </span>
-            </div>
-            <div className="hero-mini-card">
-              <img src="/items/lamp.jpg" alt="Matte grey arc floor lamp" />
-              <div>
-                <span className="mini-label">Just listed</span>
-                <strong>Matte floor lamp</strong>
-                <b>$64</b>
-              </div>
-            </div>
+            <Suspense fallback={<div className="three-stage three-loading" aria-hidden="true" />}>
+              <HeroScene />
+            </Suspense>
+            <span className="hero-chip">
+              <Orbit size={15} aria-hidden="true" />
+              Drag to explore in 3D
+            </span>
             <div className="hero-stamp" aria-hidden="true">
               <Recycle size={22} />
               <span>New drops</span>
@@ -175,7 +240,7 @@ export default function HomePage() {
 
       <section className="section categories-section">
         <div className="container">
-          <div className="section-heading">
+          <Reveal className="section-heading" variant="up">
             <div>
               <p className="eyebrow">Browse the edit</p>
               <h2>Find your kind of thing.</h2>
@@ -184,33 +249,19 @@ export default function HomePage() {
               Shop all finds
               <ArrowUpRight size={17} />
             </Link>
-          </div>
+          </Reveal>
 
           <div className="category-grid">
-            {Object.entries(CATEGORY_META).map(([name, meta]) => {
-              const Icon = meta.icon
-              return (
-                <Link
-                  to={`/shop?category=${encodeURIComponent(name)}`}
-                  className={`category-card tone-${meta.tone}`}
-                  key={name}
-                >
-                  <span className="category-icon">
-                    <Icon size={25} strokeWidth={1.7} />
-                  </span>
-                  <strong>{name}</strong>
-                  <span className="category-note">{meta.note}</span>
-                  <ArrowUpRight size={17} className="category-arrow" />
-                </Link>
-              )
-            })}
+            {Object.entries(CATEGORY_META).map(([name, meta], index) => (
+              <CategoryCard name={name} meta={meta} index={index} key={name} />
+            ))}
           </div>
         </div>
       </section>
 
       <section className="section featured-section">
         <div className="container">
-          <div className="section-heading">
+          <Reveal className="section-heading" variant="up">
             <div>
               <p className="eyebrow">Fresh finds</p>
               <h2>Loved before, ready for more.</h2>
@@ -220,7 +271,7 @@ export default function HomePage() {
               View all finds
               <ArrowRight size={16} />
             </Link>
-          </div>
+          </Reveal>
 
           {loading && <ListingGridSkeleton count={8} />}
 
@@ -248,9 +299,11 @@ export default function HomePage() {
         </div>
       </section>
 
+      <StatsBand />
+
       <section className="section value-section">
         <div className="container">
-          <div className="value-band">
+          <Reveal className="value-band" variant="zoom">
             <div className="value-intro">
               <p className="eyebrow eyebrow-light">Why rehome?</p>
               <h2>Every pre-loved piece has a story. Yours is next.</h2>
@@ -260,63 +313,35 @@ export default function HomePage() {
               </p>
             </div>
             <div className="value-grid">
-              <div className="value-item">
-                <span className="value-icon">
-                  <CheckCircle2 size={22} />
-                </span>
-                <h3>Curated with care</h3>
-                <p>Clear photos, honest details and fair prices on every listing.</p>
-              </div>
-              <div className="value-item">
-                <span className="value-icon">
-                  <Leaf size={22} />
-                </span>
-                <h3>Kinder to the planet</h3>
-                <p>Each item you rehome keeps useful things out of landfill.</p>
-              </div>
-              <div className="value-item">
-                <span className="value-icon">
-                  <ShieldCheck size={22} />
-                </span>
-                <h3>Simple and safe</h3>
-                <p>Message sellers directly and meet in a public place that suits you.</p>
-              </div>
+              {VALUE_ITEMS.map((item, index) => (
+                <ValueItem item={item} index={index} key={item.title} />
+              ))}
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="section steps-section">
         <div className="container">
-          <div className="section-heading section-heading-center">
+          <Reveal className="section-heading section-heading-center" variant="up">
             <div>
               <p className="eyebrow">Selling is simple</p>
               <h2>From your shelf to their story.</h2>
               <p className="section-lead">Three easy steps and your space feels lighter already.</p>
             </div>
-          </div>
+          </Reveal>
 
           <div className="steps-grid">
-            {HOW_IT_WORKS.map((step, index) => {
-              const Icon = step.icon
-              return (
-                <div className="step-card" key={step.title}>
-                  <span className="step-number">0{index + 1}</span>
-                  <span className="step-icon">
-                    <Icon size={24} strokeWidth={1.8} />
-                  </span>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </div>
-              )
-            })}
+            {HOW_IT_WORKS.map((step, index) => (
+              <StepCard step={step} index={index} key={step.title} />
+            ))}
           </div>
         </div>
       </section>
 
       <section className="section cta-section">
         <div className="container">
-          <div className="cta-banner">
+          <Reveal className="cta-banner" variant="zoom">
             <div className="cta-copy">
               <p className="eyebrow eyebrow-light">Ready when you are</p>
               <h2>Something old is waiting for someone new.</h2>
@@ -340,7 +365,7 @@ export default function HomePage() {
                 Free to list
               </span>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
     </>

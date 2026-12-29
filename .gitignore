@@ -21,3 +21,6 @@ backend/.env
 .DS_Store
 Thumbs.db
 *.log
+
+# Local scratch material for product photos
+image-search/

@@ -1,0 +1,417 @@
+/* ---------- Scroll progress ---------- */
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 400;
+  height: 3px;
+  background: linear-gradient(90deg, var(--forest) 0%, var(--terracotta) 55%, var(--gold) 100%);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* ---------- Back to top ---------- */
+
+.back-to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgba(255, 253, 248, 0.35);
+  border-radius: 50%;
+  background: var(--forest-deep);
+  color: #f8f3e8;
+  box-shadow: 0 14px 30px rgba(23, 54, 40, 0.32);
+  opacity: 0;
+  transform: translateY(14px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease;
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+  background: var(--forest);
+  transform: translateY(-3px);
+}
+
+/* ---------- Scroll reveal system ---------- */
+/* Elements start hidden/offset and play an entrance animation when the
+   shared IntersectionObserver adds `.is-visible` (see hooks/useReveal.jsx). */
+
+[data-reveal]:not(.is-visible),
+.reveal-card:not(.is-visible) {
+  opacity: 0;
+  transform: var(--reveal-from, translateY(30px));
+}
+
+[data-reveal].is-visible,
+.reveal-card.is-visible {
+  animation: reveal-in 0.85s cubic-bezier(0.22, 0.75, 0.25, 1) backwards;
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: var(--reveal-from, translateY(30px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-reveal='up'] {
+  --reveal-from: translateY(30px);
+}
+
+[data-reveal='down'] {
+  --reveal-from: translateY(-26px);
+}
+
+[data-reveal='left'] {
+  --reveal-from: translateX(-40px);
+}
+
+[data-reveal='right'] {
+  --reveal-from: translateX(40px);
+}
+
+[data-reveal='zoom'] {
+  --reveal-from: scale(0.92) translateY(18px);
+}
+
+[data-reveal='fade'] {
+  --reveal-from: translateY(0);
+}
+
+/* ---------- Three.js stages ---------- */
+
+.three-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.three-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  outline: none;
+}
+
+.three-stage-failed {
+  display: none;
+}
+
+.three-loading {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 253, 248, 0.9), rgba(239, 231, 216, 0.4) 60%),
+    linear-gradient(160deg, #f6f1e6, #efe7d8);
+  animation: stage-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes stage-pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.hero-visual-3d {
+  height: 560px;
+}
+
+.hero-visual-3d .three-stage {
+  z-index: 1;
+}
+
+.hero-visual-3d .hero-stamp,
+.hero-visual-3d .hero-doodle,
+.hero-visual-3d .hero-sparkle,
+.hero-visual-3d .hero-mini-card,
+.hero-chip {
+  pointer-events: none;
+}
+
+.hero-chip {
+  position: absolute;
+  right: 0;
+  bottom: 14%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid rgba(232, 224, 210, 0.8);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--forest-deep);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 14px 30px rgba(34, 50, 40, 0.14);
+  backdrop-filter: blur(6px);
+  animation: chip-float 4.5s ease-in-out infinite;
+}
+
+.hero-chip svg {
+  color: var(--terracotta);
+}
+
+@keyframes chip-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* ---------- Listing detail 3D card ---------- */
+
+.model-card {
+  margin: 0 0 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: linear-gradient(160deg, #f6f1e6, #efe7d8);
+  box-shadow: var(--shadow-sm);
+}
+
+.model-stage {
+  height: 430px;
+}
+
+.model-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  background: rgba(255, 253, 248, 0.88);
+}
+
+.model-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #fffdf8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.model-chip svg {
+  color: var(--gold);
+}
+
+.model-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---------- Stats band ---------- */
+
+.stats-section {
+  padding-top: 26px;
+}
+
+.stats-band {
+  display: grid;
+  grid-template-columns: 0.9fr 1.6fr;
+  align-items: center;
+  gap: 36px;
+  padding: 44px 48px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+
+.stats-intro h2 {
+  max-width: 320px;
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.12;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+}
+
+.stat-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0 6px 20px;
+  border-left: 1px solid var(--line);
+}
+
+.stat-number {
+  color: var(--forest-deep);
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-number span {
+  margin-left: 2px;
+  color: var(--terracotta);
+  font-size: 22px;
+}
+
+.stat-cell dt,
+.stat-cell .stat-label {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ---------- Small entrance flourishes ---------- */
+
+.hero-copy > * {
+  animation: hero-in 0.9s cubic-bezier(0.22, 0.75, 0.25, 1) both;
+}
+
+.hero-copy .eyebrow {
+  animation-delay: 0.05s;
+}
+
+.hero-copy h1 {
+  animation-delay: 0.14s;
+}
+
+.hero-copy .hero-lead {
+  animation-delay: 0.24s;
+}
+
+.hero-copy .hero-search {
+  animation-delay: 0.34s;
+}
+
+.hero-copy .popular-row {
+  animation-delay: 0.42s;
+}
+
+.hero-copy .hero-proof {
+  animation-delay: 0.5s;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+  .stats-band {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 38px 40px;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-visual-3d {
+    height: 420px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .stats-band {
+    padding: 30px 24px;
+    border-radius: 26px;
+  }
+
+  .stat-number {
+    font-size: 32px;
+  }
+
+  .model-stage {
+    height: 320px;
+  }
+
+  .model-card {
+    border-radius: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-visual-3d {
+    height: 370px;
+  }
+
+  .back-to-top {
+    right: 16px;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .hero-chip {
+    right: 4%;
+    bottom: 4%;
+    font-size: 10.5px;
+    padding: 8px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress,
+  .back-to-top,
+  .hero-chip {
+    transition: none;
+    animation: none;
+  }
+
+  [data-reveal],
+  .reveal-card {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .hero-copy > * {
+    animation: none !important;
+  }
+}

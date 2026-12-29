@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -17,8 +17,11 @@ import {
 } from 'lucide-react'
 import { fetchListing, fetchListings, sendInquiry } from '../api.js'
 import { useSaved } from '../context/SavedContext.jsx'
+import { Reveal } from '../hooks/useReveal.jsx'
 import { conditionClass, formatDate, formatPrice, initials } from '../utils.js'
 import ListingGrid from '../components/ListingGrid.jsx'
+
+const ModelScene = lazy(() => import('../components/ModelScene.jsx'))
 
 function InquiryModal({ listing, onClose }) {
   const [form, setForm] = useState({
@@ -268,7 +271,10 @@ export default function ItemDetailPage() {
         )}
 
         <div className="detail-grid">
-          <div className="detail-gallery">
+          <Reveal as="div" className="detail-gallery" variant="left">
+            <Suspense fallback={<div className="model-card"><div className="model-stage three-stage three-loading" aria-hidden="true" /></div>}>
+              <ModelScene listing={listing} />
+            </Suspense>
             <div className="detail-image-wrap">
               <img src={listing.imageUrl} alt={listing.title} className="detail-image" />
               <span className={`condition-badge condition-${conditionClass(listing.condition)}`}>
@@ -279,9 +285,9 @@ export default function ItemDetailPage() {
               <Sparkles size={17} />
               <span>One of a kind. Once it&apos;s gone, it&apos;s gone.</span>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="detail-info">
+          <Reveal as="div" className="detail-info" variant="right" delay={120}>
             <p className="eyebrow">{listing.category}</p>
             <div className="detail-title-row">
               <h1>{listing.title}</h1>
@@ -367,14 +373,14 @@ export default function ItemDetailPage() {
                 and trust your instincts.
               </p>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
 
       {related.length > 0 && (
         <section className="section related-section">
           <div className="container">
-            <div className="section-heading">
+            <Reveal className="section-heading" variant="up">
               <div>
                 <p className="eyebrow">Keep browsing</p>
                 <h2>You might also like.</h2>
@@ -382,7 +388,7 @@ export default function ItemDetailPage() {
               <Link to="/shop" className="text-link">
                 See all finds
               </Link>
-            </div>
+            </Reveal>
             <ListingGrid listings={related} />
           </div>
         </section>

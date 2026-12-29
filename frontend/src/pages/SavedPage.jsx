@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Heart } from 'lucide-react'
 import { fetchListings } from '../api.js'
 import { useSaved } from '../context/SavedContext.jsx'
+import { Reveal } from '../hooks/useReveal.jsx'
 import ListingGrid, { ListingGridSkeleton } from '../components/ListingGrid.jsx'
 
 export default function SavedPage() {
@@ -36,13 +37,13 @@ export default function SavedPage() {
   return (
     <>
       <section className="page-hero page-hero-compact">
-        <div className="container">
+        <Reveal as="div" className="container" variant="up">
           <p className="eyebrow">Your collection</p>
           <h1>Saved for later.</h1>
           <p className="page-lead">
             A little shortlist of things you love. Your saved items stay on this device.
           </p>
-        </div>
+        </Reveal>
       </section>
 
       <section className="shop-section saved-section">
