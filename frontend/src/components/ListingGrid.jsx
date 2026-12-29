@@ -20,8 +20,8 @@ export function ListingGridSkeleton({ count = 4 }) {
 export default function ListingGrid({ listings, featured = false }) {
   return (
     <div className="listing-grid">
-      {listings.map((listing) => (
-        <ListingCard key={listing.id} listing={listing} featured={featured} />
+      {listings.map((listing, index) => (
+        <ListingCard key={listing.id} listing={listing} featured={featured} index={index} />
       ))}
     </div>
   )

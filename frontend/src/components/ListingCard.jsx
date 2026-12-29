@@ -1,14 +1,20 @@
 import { Link } from 'react-router-dom'
 import { Heart, MapPin } from 'lucide-react'
 import { useSaved } from '../context/SavedContext.jsx'
+import { useReveal } from '../hooks/useReveal.jsx'
 import { conditionClass, formatPrice, initials } from '../utils.js'
 
-export default function ListingCard({ listing, featured = false }) {
+export default function ListingCard({ listing, featured = false, index }) {
   const { isSaved, toggleSaved } = useSaved()
   const saved = isSaved(listing.id)
+  const revealRef = useReveal()
 
   return (
-    <article className={`listing-card${featured ? ' listing-card-featured' : ''}`}>
+    <article
+      ref={revealRef}
+      className={`listing-card reveal-card${featured ? ' listing-card-featured' : ''}`}
+      style={index !== undefined ? { animationDelay: `${(index % 4) * 70}ms` } : undefined}
+    >
       <Link to={`/items/${listing.id}`} className="listing-image-wrap" aria-label={`View ${listing.title}`}>
         <img src={listing.imageUrl} alt={listing.title} className="listing-image" loading="lazy" />
         <span className={`condition-badge condition-${conditionClass(listing.condition)}`}>{listing.condition}</span>

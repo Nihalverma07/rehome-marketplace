@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { createListing } from '../api.js'
 import { CATEGORIES, CONDITIONS, SAMPLE_PHOTOS } from '../data.js'
+import { Reveal } from '../hooks/useReveal.jsx'
 import { formatPrice } from '../utils.js'
 
 const INITIAL_FORM = {
@@ -127,19 +128,19 @@ export default function SellPage() {
   return (
     <>
       <section className="page-hero sell-hero">
-        <div className="container">
+        <Reveal as="div" className="container" variant="up">
           <p className="eyebrow">Sell an item</p>
           <h1>Give your old things a new story.</h1>
           <p className="page-lead">
             Listing is free and takes just a few minutes. Describe your piece honestly, set a fair price
             and let a new owner find it.
           </p>
-        </div>
+        </Reveal>
       </section>
 
       <section className="sell-section">
         <div className="container sell-grid">
-          <aside className="sell-aside">
+          <Reveal as="aside" className="sell-aside" variant="left" delay={80}>
             <div className="sell-steps">
               {SELL_STEPS.map((step, index) => (
                 <div className="sell-step" key={step.title}>
@@ -162,9 +163,9 @@ export default function SellPage() {
                 and why you loved the piece.
               </p>
             </div>
-          </aside>
+          </Reveal>
 
-          <form className="sell-form-card" onSubmit={handleSubmit} noValidate>
+          <Reveal as="form" className="sell-form-card" variant="right" delay={140} onSubmit={handleSubmit} noValidate>
             <div className="form-section">
               <div className="form-section-head">
                 <span className="form-section-icon">
@@ -414,7 +415,7 @@ export default function SellPage() {
               </button>
               <p>By publishing, you agree to describe your item honestly and kindly.</p>
             </div>
-          </form>
+          </Reveal>
         </div>
       </section>
     </>

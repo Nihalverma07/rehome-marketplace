@@ -3,6 +3,8 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { SavedProvider } from './context/SavedContext.jsx'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
+import ScrollProgress from './components/ScrollProgress.jsx'
+import BackToTop from './components/BackToTop.jsx'
 import HomePage from './pages/HomePage.jsx'
 import ShopPage from './pages/ShopPage.jsx'
 import ItemDetailPage from './pages/ItemDetailPage.jsx'
@@ -22,6 +24,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <SavedProvider>
+        <ScrollProgress />
         <ScrollToTop />
         <a className="skip-link" href="#main">
           Skip to content
@@ -40,6 +43,7 @@ export default function App() {
           </main>
           <Footer />
         </div>
+        <BackToTop />
       </SavedProvider>
     </BrowserRouter>
   )

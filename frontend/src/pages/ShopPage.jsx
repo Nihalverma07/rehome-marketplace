@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { ChevronDown, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react'
 import { fetchListings } from '../api.js'
 import { CATEGORIES, SORT_OPTIONS } from '../data.js'
+import { Reveal } from '../hooks/useReveal.jsx'
 import ListingGrid, { ListingGridSkeleton } from '../components/ListingGrid.jsx'
 
 export default function ShopPage() {
@@ -64,19 +65,20 @@ export default function ShopPage() {
   return (
     <>
       <section className="page-hero">
-        <div className="container">
+        <Reveal as="div" className="container" variant="up">
           <p className="eyebrow">The whole edit</p>
           <h1>Find your next favourite thing.</h1>
           <p className="page-lead">
             One-of-a-kind pieces, fairly priced and ready for a second chapter. Use the filters to find
             exactly what you have in mind.
           </p>
-        </div>
+        </Reveal>
       </section>
 
       <section className="shop-section">
         <div className="container">
-          <div className="shop-toolbar">
+          <Reveal variant="up" delay={90}>
+            <div className="shop-toolbar">
             <form className="shop-search" onSubmit={handleSearch} role="search">
               <Search size={19} aria-hidden="true" />
               <input
@@ -119,8 +121,9 @@ export default function ShopPage() {
               </div>
             </div>
           </div>
+          </Reveal>
 
-          <div className="category-pills" aria-label="Filter by category">
+          <Reveal as="div" className="category-pills" variant="fade" delay={160} aria-label="Filter by category">
             <button
               type="button"
               className={`filter-pill${category === '' ? ' active' : ''}`}
@@ -138,7 +141,7 @@ export default function ShopPage() {
                 {item}
               </button>
             ))}
-          </div>
+          </Reveal>
 
           <div className="results-bar">
             <p aria-live="polite">
